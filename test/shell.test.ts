@@ -59,6 +59,17 @@ describe('the page on a phone (M1-3)', () => {
     assert.doesNotMatch(after, /(^|[;}\s])\.seg label\{[^}]*padding/);
   });
 
+  // M1-4 finding 5: a short phone (667px, as the iPhone SE) keeps 44% for the stage too.
+  it('gives the stage more on a short phone', () => {
+    const head = /@media \(max-width:\s*860px\) and \(max-height:\s*700px\)\s*\{([^}]*\{[^}]*\})*[^}]*\}/.exec(PAGE);
+    assert.ok(head, 'a rule for short phones');
+    const rows = /\.app\{[^}]*grid-template-rows:\s*minmax\(0,\s*(\d+)fr\)\s*minmax\(0,\s*(\d+)fr\)/.exec(head[0]);
+    assert.ok(rows, 'it sets the two rows');
+    const stage = Number(rows[1]);
+    const sheet = Number(rows[2]);
+    assert.ok(stage / (stage + sheet) >= 0.54, `the stage has ${stage}fr of ${stage + sheet}fr`);
+  });
+
   it('still says it', () => {
     assert.match(PAGE, /<span class="edu">Teaching tool · not for patient care<\/span>/);
   });

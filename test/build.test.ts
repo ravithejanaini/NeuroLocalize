@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { after, before, describe, it } from 'node:test';
@@ -90,6 +90,33 @@ describe('the build serves Three.js and the fonts itself (M1-1, M1-2)', () => {
   it('keeps the three family names the page asks for', () => {
     const css = read('fonts.css');
     for (const family of ['Archivo', 'Source Serif 4', 'IBM Plex Mono']) assert.match(css, new RegExp(`font-family:\\s*["']${family}["']`), family);
+  });
+
+  // M1-4 finding 3: nothing is fetched from elsewhere, so the worker has no list of such files.
+  it('has a worker that fetches nothing from another site at install', () => {
+    const worker = read('sw.js');
+    assert.doesNotMatch(worker, /REMOTE|mode: 'cors'/);
+  });
+
+  // M1-4 finding 4: the build marks the folder it writes, and only a marked folder is emptied.
+  it('marks its own output, and does not cache the mark', () => {
+    assert.ok(existsSync(join(out, '.neurolocalize-build')));
+    const listed = JSON.parse(/const APP = (\[.*?\]);/.exec(read('sw.js'))?.[1] ?? '[]') as string[];
+    assert.ok(!listed.some((f) => f.includes('.neurolocalize-build')));
+  });
+
+  it('refuses to empty a folder it did not write, even one with an sw.js', () => {
+    const other = mkdtempSync(join(tmpdir(), 'not-ours-'));
+    try {
+      writeFileSync(join(other, 'sw.js'), '// someone else');
+      writeFileSync(join(other, 'index.html'), '<p>someone else</p>');
+      assert.throws(() =>
+        execFileSync(process.execPath, [join(ROOT, 'scripts', 'build.ts'), '--out', other], { cwd: ROOT, stdio: 'pipe', timeout: 120_000 }),
+      );
+      assert.deepEqual(readdirSync(other).sort(), ['index.html', 'sw.js']);
+    } finally {
+      rmSync(other, { recursive: true, force: true });
+    }
   });
 
   it('keeps the licence of each font family with the build', () => {

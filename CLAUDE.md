@@ -26,8 +26,10 @@ npm run serve       # serves dist/ on :5178 (preview config: .claude/launch.json
 Three.js is served from `dist/vendor/`, copied from the pinned devDependency by `npm run build`,
 and loaded through the page's import map; only `src/render/` may import it.
 
-Node 24 runs the TypeScript directly. `typescript` and `@types/node` are the only
-dependencies, both dev-only and type-only. Do not add another without asking.
+Node 24 runs the TypeScript directly. Every dependency is a pinned dev dependency, and none is
+bundled: `typescript`, `@types/node` and `@types/three` for checking; `three` and the three
+`@fontsource` font packages, whose files the build copies into `dist/` (D251, M1-1, M1-2). Do not
+add another without asking.
 
 ## Layers
 

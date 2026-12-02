@@ -88,8 +88,8 @@ npm run build
 npm run serve
 ```
 
-Then open http://localhost:5178. Three.js loads from a pinned CDN URL; everything else is
-in this repository.
+Then open http://localhost:5178. The build copies Three.js and the fonts from their pinned
+packages into `dist/`, so the page asks no other site for anything.
 
 ### Offline
 

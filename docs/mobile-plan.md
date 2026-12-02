@@ -318,7 +318,8 @@ while the testers stay opted in.
 | M1-2 | Serve the fonts from the build | Sonnet 5.5 · medium | done |
 | M1-3 | Phone notice and the local date | Sonnet 5.5 · medium | done; its height gate met by M1-5 |
 | M1-5 | More height for the stage on phones | Opus 5.5 · high | done (D259): 44.7% at 390×844 |
-| M1-4 | Review M1 | Opus 5.5 · medium | done 2026-12-02: checks pass, 5 findings (below M1-4) |
+| M1-4 | Review M1 | Opus 5.5 · medium | done 2026-12-02: checks pass, 5 findings (below M1-4), all fixed by M1-6 |
+| M1-6 | Fix the M1-4 findings | Opus 5.5 · medium | done |
 | M2-1 | Spike: Capacitor 8 with no bundler | Opus 5.5 · xhigh | todo |
 | M2-2 | The platform seam | Opus 5.5 · high | todo |
 | M2-3 | One order for Back and Escape | Opus 5.5 · high | todo |
@@ -511,6 +512,11 @@ fixed here:
    other web project's folder may. A marker file written by the build would be a narrower test.
 5. M1-5 meets 44% at 390×844 only; on a 375×667 phone the stage is 42.8%. M5-3 should decide
    whether small phones need their own rule.
+
+**Fixed by M1-6, 2026-12-02**, at the user's request: 1 and 2 reworded; 3 the worker has no
+remote list; 4 the build writes `.neurolocalize-build` into its output, leaves it out of the
+worker's list, and empties only a folder carrying it; 5 a phone 700px tall or less gives the stage
+54fr. Tests: `test/build.test.ts` and `test/shell.test.ts`.
 
 ---
 

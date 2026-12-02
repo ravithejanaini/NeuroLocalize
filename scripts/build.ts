@@ -14,13 +14,16 @@ const DEFAULT_OUT = join(ROOT, 'dist');
 const { values } = parseArgs({ options: { out: { type: 'string' } } });
 const DIST = values.out === undefined ? DEFAULT_OUT : resolve(values.out);
 
-// The output folder is emptied first, so only clear one that is plainly ours to clear.
+// The output folder is emptied first, so only clear one that is plainly ours to clear: the
+// project's own dist, an empty or absent folder, or one this build marked (M1-4 finding 4).
+const MARK = '.neurolocalize-build';
 const ours = (dir: string): boolean =>
-  dir === DEFAULT_OUT || !existsSync(dir) || readdirSync(dir).length === 0 || existsSync(join(dir, 'sw.js'));
+  dir === DEFAULT_OUT || !existsSync(dir) || readdirSync(dir).length === 0 || existsSync(join(dir, MARK));
 if (!ours(DIST)) throw new Error(`${DIST} is not empty and is not an earlier build; not deleting it`);
 
 rmSync(DIST, { recursive: true, force: true });
 mkdirSync(DIST, { recursive: true });
+writeFileSync(join(DIST, MARK), 'Written by scripts/build.ts; the next build may empty this folder.\n');
 execFileSync(process.execPath, [join(ROOT, 'node_modules', 'typescript', 'bin', 'tsc'), '-p', 'tsconfig.build.json', '--outDir', join(DIST, 'app')], {
   cwd: ROOT,
   stdio: 'inherit',
@@ -49,8 +52,9 @@ for (const [, file] of fontsCss.matchAll(/url\(fonts\/([^)]+)\)/g)) {
 }
 for (const [family, dir] of Object.entries(FONTS)) copyFileSync(join(dir, 'LICENSE'), join(DIST, 'licences', `${family}.OFL.txt`));
 
+// Every built file, less the mark, which is not part of the page.
 const files = (dir: string): string[] =>
-  readdirSync(dir).flatMap((name) => {
+  readdirSync(dir).filter((name) => name !== MARK).flatMap((name) => {
     const full = join(dir, name);
     return statSync(full).isDirectory() ? files(full) : [relative(DIST, full).split(sep).join('/')];
   });
