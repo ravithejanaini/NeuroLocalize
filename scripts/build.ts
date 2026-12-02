@@ -1,6 +1,7 @@
 // Compiles src/ to browser JavaScript in dist/app and places the page beside it.
 // Three.js is not bundled: the pinned package's build is copied to dist/vendor, the page loads
-// it through an import map, and the offline worker lists it with the rest (D49, D251).
+// it through an import map, and the offline worker lists it with the rest (D49, D251). The
+// fonts are copied the same way and named by app/fonts.css (M1-2).
 //   node scripts/build.ts [--out <dir>]   default dist
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -31,6 +32,22 @@ mkdirSync(join(DIST, 'vendor'));
 copyFileSync(join(THREE, 'build', 'three.module.min.js'), join(DIST, 'vendor', 'three.module.min.js'));
 mkdirSync(join(DIST, 'licences'));
 copyFileSync(join(THREE, 'LICENSE'), join(DIST, 'licences', 'three.LICENSE.txt'));
+// The fonts (M1-2): every file app/fonts.css names, from the pinned @fontsource packages, and
+// each family's licence beside them.
+const FONTS: Record<string, string> = {
+  archivo: join(ROOT, 'node_modules', '@fontsource', 'archivo'),
+  'source-serif-4': join(ROOT, 'node_modules', '@fontsource-variable', 'source-serif-4'),
+  'ibm-plex-mono': join(ROOT, 'node_modules', '@fontsource', 'ibm-plex-mono'),
+};
+const fontsCss = readFileSync(join(ROOT, 'app', 'fonts.css'), 'utf8');
+writeFileSync(join(DIST, 'fonts.css'), fontsCss);
+mkdirSync(join(DIST, 'fonts'));
+for (const [, file] of fontsCss.matchAll(/url\(fonts\/([^)]+)\)/g)) {
+  const family = Object.keys(FONTS).find((f) => file?.startsWith(`${f}-`));
+  if (!family || !file) throw new Error(`fonts.css names ${file}, from no known package`);
+  copyFileSync(join(FONTS[family] as string, 'files', file), join(DIST, 'fonts', file));
+}
+for (const [family, dir] of Object.entries(FONTS)) copyFileSync(join(dir, 'LICENSE'), join(DIST, 'licences', `${family}.OFL.txt`));
 
 const files = (dir: string): string[] =>
   readdirSync(dir).flatMap((name) => {
@@ -48,4 +65,4 @@ writeFileSync(join(DIST, 'sw.js'), worker);
 
 const out = files(DIST);
 const bytes = out.reduce((n, f) => n + statSync(join(DIST, f)).size, 0);
-console.log(`dist: ${out.length} files, ${(bytes / 1024).toFixed(1)} KiB (includes Three.js; the fonts load from Google Fonts)`);
+console.log(`dist: ${out.length} files, ${(bytes / 1024).toFixed(1)} KiB (includes Three.js and the fonts; nothing loads from elsewhere)`);

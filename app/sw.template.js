@@ -3,7 +3,7 @@
 const VERSION = '__VERSION__';
 const CACHE = `neurolocalize-${VERSION}`;
 const APP = __FILES__;
-// Fetched from elsewhere at install and kept. Nothing now: Three.js is one of the built files (D251).
+// Fetched from elsewhere at install and kept. Nothing now: Three.js and the fonts are built files (D251).
 const REMOTE = [];
 
 self.addEventListener('install', (event) => {
@@ -11,7 +11,7 @@ self.addEventListener('install', (event) => {
     (async () => {
       const cache = await caches.open(CACHE);
       await cache.addAll(APP.map((f) => new Request(f, { cache: 'reload' })));
-      // Fonts are cached as the page first asks for them.
+      // The fonts are in APP with the rest (M1-2).
       await Promise.all(
         REMOTE.map(async (url) => {
           try {
@@ -38,10 +38,8 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-const cacheable = (url) =>
-  url.origin === self.location.origin ||
-  url.host === 'fonts.googleapis.com' ||
-  url.host === 'fonts.gstatic.com';
+// Only this origin: Three.js and the fonts are built files now (D251, M1-2).
+const cacheable = (url) => url.origin === self.location.origin;
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;

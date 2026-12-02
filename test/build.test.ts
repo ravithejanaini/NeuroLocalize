@@ -15,7 +15,7 @@ const VENDORED = 'vendor/three.module.min.js';
 
 const sha256 = (file: string): string => createHash('sha256').update(readFileSync(file)).digest('hex');
 
-describe('the build serves Three.js itself (M1-1)', () => {
+describe('the build serves Three.js and the fonts itself (M1-1, M1-2)', () => {
   let out = '';
   const read = (file: string): string => readFileSync(join(out, file), 'utf8');
 
@@ -63,5 +63,42 @@ describe('the build serves Three.js itself (M1-1)', () => {
 
   it('keeps the Three.js licence with the build', () => {
     assert.equal(sha256(join(out, 'licences', 'three.LICENSE.txt')), sha256(join(THREE, 'LICENSE')));
+  });
+
+  // M1-2: the fonts are served from the build as well, so the page asks no other host for anything.
+  it('names no font host in the page or the worker', () => {
+    for (const file of ['index.html', 'sw.js']) {
+      assert.doesNotMatch(read(file), /googleapis|gstatic/, file);
+    }
+  });
+
+  it('links the page to its own font faces', () => {
+    assert.match(read('index.html'), /<link rel="stylesheet" href="fonts\.css">/);
+  });
+
+  it('has every font the faces name, and the worker lists each', () => {
+    const css = read('fonts.css');
+    const urls = [...css.matchAll(/url\(["']?([^"')]+)["']?\)/g)].map((m) => m[1] as string);
+    assert.equal(urls.length, 14, 'Archivo 3 weights, Plex Mono 3, Source Serif 4 one variable face, each in latin and latin-ext');
+    const listed = JSON.parse(/const APP = (\[.*?\]);/.exec(read('sw.js'))?.[1] ?? '[]') as string[];
+    for (const url of urls) {
+      assert.ok(existsSync(join(out, url)), `${url} is in the output`);
+      assert.ok(listed.includes(url), `${url} is cached for offline use`);
+    }
+  });
+
+  it('keeps the three family names the page asks for', () => {
+    const css = read('fonts.css');
+    for (const family of ['Archivo', 'Source Serif 4', 'IBM Plex Mono']) assert.match(css, new RegExp(`font-family:\\s*["']${family}["']`), family);
+  });
+
+  it('keeps the licence of each font family with the build', () => {
+    for (const [pkg, name] of [
+      ['@fontsource/archivo', 'archivo'],
+      ['@fontsource-variable/source-serif-4', 'source-serif-4'],
+      ['@fontsource/ibm-plex-mono', 'ibm-plex-mono'],
+    ] as const) {
+      assert.equal(sha256(join(out, 'licences', `${name}.OFL.txt`)), sha256(join(ROOT, 'node_modules', pkg, 'LICENSE')), name);
+    }
   });
 });
