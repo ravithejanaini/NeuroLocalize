@@ -23,8 +23,8 @@ npm run build       # compiles src/ to dist/ for the browser
 npm run serve       # serves dist/ on :5178 (preview config: .claude/launch.json)
 ```
 
-Three.js is loaded at runtime from a pinned CDN URL through the page's import map; only
-`src/render/` may import it.
+Three.js is served from `dist/vendor/`, copied from the pinned devDependency by `npm run build`,
+and loaded through the page's import map; only `src/render/` may import it.
 
 Node 24 runs the TypeScript directly. `typescript` and `@types/node` are the only
 dependencies, both dev-only and type-only. Do not add another without asking.

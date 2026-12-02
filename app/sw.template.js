@@ -3,17 +3,15 @@
 const VERSION = '__VERSION__';
 const CACHE = `neurolocalize-${VERSION}`;
 const APP = __FILES__;
-// Loaded from elsewhere at run time; kept once fetched so the page works with no network.
-const REMOTE = [
-  'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js',
-];
+// Fetched from elsewhere at install and kept. Nothing now: Three.js is one of the built files (D251).
+const REMOTE = [];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     (async () => {
       const cache = await caches.open(CACHE);
       await cache.addAll(APP.map((f) => new Request(f, { cache: 'reload' })));
-      // The pinned Three.js build; fonts are cached as the page first asks for them.
+      // Fonts are cached as the page first asks for them.
       await Promise.all(
         REMOTE.map(async (url) => {
           try {
@@ -42,7 +40,6 @@ self.addEventListener('activate', (event) => {
 
 const cacheable = (url) =>
   url.origin === self.location.origin ||
-  REMOTE.includes(url.href) ||
   url.host === 'fonts.googleapis.com' ||
   url.host === 'fonts.gstatic.com';
 
