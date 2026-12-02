@@ -316,7 +316,8 @@ while the testers stay opted in.
 | M0-4 | Record the decisions | Opus 5.5 · high | done (D250–D258) |
 | M1-1 | Serve Three.js from the build | Sonnet 5.5 · high | done |
 | M1-2 | Serve the fonts from the build | Sonnet 5.5 · medium | todo |
-| M1-3 | Phone notice and the local date | Sonnet 5.5 · medium | todo |
+| M1-3 | Phone notice and the local date | Sonnet 5.5 · medium | done; its height gate met by M1-5 |
+| M1-5 | More height for the stage on phones | Opus 5.5 · high | done (D259): 44.7% at 390×844 |
 | M1-4 | Review M1 | Opus 5.5 · medium | todo |
 | M2-1 | Spike: Capacitor 8 with no bundler | Opus 5.5 · xhigh | todo |
 | M2-2 | The platform seam | Opus 5.5 · high | todo |

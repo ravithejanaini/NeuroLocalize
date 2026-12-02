@@ -2632,5 +2632,12 @@ claim (`app/index.html:660`, and D51). The plan made no recommendation; the user
 change it. The store listing does not use it (M6-2), and the release review (M7-2) raises it again
 before submission, since reviewers read it as clinical use (A10).
 
+**D259 — On a phone the stage has 52 parts of the room below the header, and the mode switch is
+one line.** M1-3's gate asked for the stage to keep 44% of a 390 by 844 screen; it had 39.9% before
+the notice was shown and 38.9% after. A later phone rule had widened the mode labels' padding, so
+"Examine a patient" broke onto two lines; that rule now comes first, and the labels do not wrap.
+Measured: 44.7% at 390 by 844, with 296px left for the sheet above its tabs; 42.8% at 375 by 667.
+The user chose more stage over moving the target (M1-5).
+
 Open: which devices the user has for the manual gates (A7), needed from M2-1 on. No code licence
 for now (A11); decided before contributions are invited.

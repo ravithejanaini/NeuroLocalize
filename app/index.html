@@ -462,15 +462,14 @@ body[data-present="true"] .hud.hint,body[data-present="true"] .legend,body[data-
   html,body{overflow:hidden}
   .bar{gap:2px 12px;padding:6px 12px}
   .brand{font-size:16px}
-  .edu{display:none}
+  .edu{flex:1 1 100%;font-size:11px;color:var(--ink3)}
   .mode{width:100%}
-  .mode label{flex:1;text-align:center;padding:8px 6px;min-height:40px}
   .exam-grid{grid-template-columns:1fr}
   .exam-body svg{width:min(240px,70vw);margin:0 auto}
   .ex{min-height:40px;min-width:72px}
   .cand{min-height:52px}
   .btn{min-height:44px}
-  .app{grid-template-columns:1fr;grid-template-rows:minmax(0,46fr) minmax(0,54fr)}
+  .app{grid-template-columns:1fr;grid-template-rows:minmax(0,52fr) minmax(0,48fr)}
   .legend,.hint,.caveats{display:none}
   /* P41: ten stations are one row that scrolls sideways, not two that cover the stage. */
   .stations{width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
@@ -491,6 +490,8 @@ body[data-present="true"] .hud.hint,body[data-present="true"] .legend,body[data-
   input[type=range]{height:40px}
   .check{min-height:40px}
   .seg label{padding:10px 12px}
+  /* M1-5: after the rule above, which made "Examine a patient" two lines and took 23px from the stage. */
+  .mode label{flex:1;text-align:center;padding:10px 4px;min-height:40px;white-space:nowrap}
   .tick{min-height:48px;justify-content:center}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}

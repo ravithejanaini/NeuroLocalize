@@ -15,6 +15,7 @@ import { discAt } from '../geometry/section.ts';
 import { describePart, partCardHtml, partName, refKey, type PartRef } from './describe.ts';
 import { buildWalkView } from './walk-view.ts';
 import { declutter, type LabelBox } from './declutter.ts';
+import { localDay } from './dates.ts';
 import { allWalks, lesionAt, nearestOn, offers, relationWords, WALK_GROUPS, type Offer, type Walk, type WalkLesion } from './walks.ts';
 import {
   explain,
@@ -1522,7 +1523,7 @@ $('#practice-case').addEventListener('click', (e) => {
 $('#practice-present').addEventListener('click', () => setPresent(true));
 $('#present-exit').addEventListener('click', () => setPresent(false));
 $('#practice-export').addEventListener('click', () => {
-  const day = new Date().toISOString().slice(0, 10);
+  const day = localDay(new Date());
   void saveFile(`neurolocalize-progress-${day}.json`, exportText(practice.progress)).then((ok) => {
     $('#practice-io').textContent = ok ? 'Offered as a file to save.' : 'This page could not offer a file here.';
   });
