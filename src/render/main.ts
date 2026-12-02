@@ -62,13 +62,14 @@ import { DILATION, PulseField } from './pulses.ts';
 import { buildAnatomy, lesionMidY, type Palette } from './scene.ts';
 import { buildBrain } from './brain3d.ts';
 import { buildLimb } from './limb3d.ts';
-import { registerOffline, saveFile } from './offline.ts';
+import { registerOffline } from './offline.ts';
+import { detectPlatform } from './platform.ts';
 import { caseHtml, progressHtml, targetText } from './practice-view.ts';
 import { exportText, importText, loadProgress, saveProgress } from './progress-store.ts';
 import { generateCase, hasPathway, isCorrect, type PracticeCase } from '../practice/generate.ts';
 import { PATHWAYS } from '../practice/pathways.ts';
 import { rng } from '../practice/rng.ts';
-import { nextPathway, record } from '../practice/schedule.ts';
+import { emptyProgress, nextPathway, record } from '../practice/schedule.ts';
 import { examSlots } from './slots.ts';
 import { bodySilhouetteSvg, sliceSvg } from './svg.ts';
 
@@ -137,8 +138,13 @@ const state: State = {
   limbSide: 'L',
 };
 
+// Web, claude.ai, iOS or Android: storage, the saved file and the offline worker go through it (M2-2).
+const platform = detectPlatform(window);
+
 const practice = {
-  progress: loadProgress(),
+  // Empty until the platform's read returns, which the stage never waits for (D261).
+  progress: emptyProgress(),
+  loaded: false,
   kept: true,
   current: null as PracticeCase | null,
   chosen: null as number | null,
@@ -1158,10 +1164,18 @@ function answer(index: number): void {
   // A presenter answers for the room, so presenting never touches the schedule.
   if (!practice.present) {
     practice.progress = record(practice.progress, c.pathways, isCorrect(c, index), Date.now(), c.seed);
-    practice.kept = saveProgress(practice.progress);
+    // Before the read returns, a save would overwrite what was kept; the answer is replayed then (D261).
+    if (practice.loaded) keepProgress();
   }
   apply();
   showVerdict();
+}
+
+function keepProgress(): void {
+  void saveProgress(platform, practice.progress).then((kept) => {
+    practice.kept = kept;
+    $('#practice-kept').hidden = kept;
+  });
 }
 
 function reveal(): void {
@@ -1524,8 +1538,10 @@ $('#practice-present').addEventListener('click', () => setPresent(true));
 $('#present-exit').addEventListener('click', () => setPresent(false));
 $('#practice-export').addEventListener('click', () => {
   const day = localDay(new Date());
-  void saveFile(`neurolocalize-progress-${day}.json`, exportText(practice.progress)).then((ok) => {
-    $('#practice-io').textContent = ok ? 'Offered as a file to save.' : 'This page could not offer a file here.';
+  void platform.offerFile(`neurolocalize-progress-${day}.json`, exportText(practice.progress)).then((result) => {
+    // A dismissed share sheet is the user's choice, not an error (spike Q10).
+    $('#practice-io').textContent =
+      result === 'offered' ? 'Offered as a file to save.' : result === 'cancelled' ? '' : 'This page could not offer a file here.';
   });
 });
 $<HTMLInputElement>('#practice-import').addEventListener('change', (e) => {
@@ -1539,8 +1555,10 @@ $<HTMLInputElement>('#practice-import').addEventListener('change', (e) => {
       $('#practice-io').textContent = 'That file is not progress saved by this page; nothing changed.';
       return;
     }
+    // A file replaces what was kept, so a read still on its way is dropped (D261).
+    practice.loaded = true;
     practice.progress = p;
-    practice.kept = saveProgress(p);
+    keepProgress();
     $('#practice-io').textContent = `Loaded ${p.history.length} ${p.history.length === 1 ? 'answer' : 'answers'}.`;
     apply();
   });
@@ -1733,6 +1751,15 @@ setMode('place');
 choose(first);
 resize();
 requestAnimationFrame(frame);
-registerOffline(() => {
+// The stage is drawing; now the progress, which may come from native storage (D252, D261).
+void loadProgress(platform).then((kept) => {
+  if (practice.loaded) return;
+  practice.loaded = true;
+  const early = practice.progress.history;
+  practice.progress = early.reduce((p, a) => record(p, a.pathways, a.correct, a.at, a.seed), kept);
+  if (early.length > 0) keepProgress();
+  apply();
+});
+registerOffline(platform, () => {
   $('#offline-note').textContent = 'A newer version has been saved for offline use; it opens next time.';
 });

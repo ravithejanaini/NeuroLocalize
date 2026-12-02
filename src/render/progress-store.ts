@@ -1,24 +1,25 @@
-// Practice progress lives in this browser (D49): a per-viewer convenience that may come
-// back empty (a private window, cleared data), so every access is guarded and the page
-// works without it. Export and import carry it between browsers.
+// Practice progress is kept by the platform (D49, D252): browser storage on the web and in
+// claude.ai, Preferences in the apps. It may come back empty (a private window, cleared data),
+// so every access is guarded and the page works without it. Export and import carry it
+// between devices.
 import { emptyProgress, parseProgress, type Progress } from '../practice/schedule.ts';
+import type { Platform } from './platform.ts';
 
 const KEY = 'neurolocalize.progress.v1';
 
-export function loadProgress(): Progress {
+export async function loadProgress(platform: Platform): Promise<Progress> {
   try {
-    const text = window.localStorage.getItem(KEY);
+    const text = await platform.load(KEY);
     return text ? parseProgress(text) : emptyProgress();
   } catch {
     return emptyProgress();
   }
 }
 
-/** False when this browser would not keep it. */
-export function saveProgress(p: Progress): boolean {
+/** False when nothing would keep it. */
+export async function saveProgress(platform: Platform, p: Progress): Promise<boolean> {
   try {
-    window.localStorage.setItem(KEY, JSON.stringify(p));
-    return true;
+    return await platform.save(KEY, JSON.stringify(p));
   } catch {
     return false;
   }

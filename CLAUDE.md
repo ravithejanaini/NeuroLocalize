@@ -47,6 +47,11 @@ add another without asking.
 so prose in comments cannot trip or satisfy it. Everything under `src/` must stay
 browser-portable: no `node:` imports.
 
+`src/render/platform.ts` is the only file in `src/` that names `Capacitor`, and nothing in `src/`
+imports `@capacitor/*`: the apps' plugins are reached through `window.Capacitor.Plugins` (D260).
+Storage, the saved file and the offline worker go through its `Platform`. The boundary check
+enforces both rules on the AST (M2-2).
+
 `app/` holds the page shell, the web manifest, the icon and the service-worker template;
 `npm run build` fills the worker's file list and version. The worker registers only outside
 claude.ai. Practice progress is per-browser storage and every access is guarded (D49).

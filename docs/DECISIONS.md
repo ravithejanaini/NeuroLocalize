@@ -2654,3 +2654,21 @@ register at `https://localhost`, so D253 rests on the seam alone. The app runs f
 `INTERNET`. Safe areas are written as `var(--safe-area-inset-*, env(safe-area-inset-*, 0px))`
 because SystemBars pads natively below WebView 140 and passes the insets through above it. Only
 the first path was seen, on the emulator's WebView 133; the second waits for a real phone (A7).
+
+**D261 — The platform seam: the stage never waits for storage, and a save never outruns the read.**
+M2-2 put storage, the saved file and the offline worker behind one `Platform`
+(`src/render/platform.ts`), chosen in the order claude.ai host, Capacitor native, plain web. In the
+apps the read goes through Preferences and is asynchronous, so the page starts with an empty
+schedule and draws at once. Until the read returns, an answer is recorded but not saved, since a
+save then would overwrite what was kept; when the read returns, those answers are replayed onto it
+with `record` and saved. A file loaded before the read returns replaces what was kept, and the late
+read is dropped. Four smaller choices: a share sheet dismissed by the user resolves `'cancelled'`
+and clears the message rather than showing an error, matched on the exact rejection `Share canceled`
+the spike recorded on Android (Q10; the iOS plugin source, `SharePlugin.swift` in
+`@capacitor/share` 8.0.3, rejects with the same words, not yet seen on a device); listening for
+Android's Back turns off its default, so when nothing in the page handles Back the seam calls
+`App.minimizeApp()`, which leaves without killing the app; on the web, resume is
+`visibilitychange` to visible; and the file is written with `encoding: 'utf8'`, as text rather than
+base64. `minimizeApp`, the `resume` event and the encoding are read from the 8.x plugin definitions
+and wait for a device (M3-7, M3-8). No knowledge-base row, engine rule or frozen expectation
+changes.
