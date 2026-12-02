@@ -2641,3 +2641,16 @@ The user chose more stage over moving the target (M1-5).
 
 Open: which devices the user has for the manual gates (A7), needed from M2-1 on. No code licence
 for now (A11); decided before contributions are invited.
+
+**D260 — Android builds use a JDK 21, never Android Studio's own; the seam reads
+`window.Capacitor` directly.** The M2-1 spike (`docs/mobile-spike.md`) found that Android Studio
+2026.2.2 bundles JDK 25, on which Gradle 8.14.3 fails ("Unsupported class file major version 69").
+The same project built with Temurin 21, so every local and CI Android build sets `JAVA_HOME` to a
+JDK 21. The spike also settled the seam. `window.Capacitor` and its five plugins are present before
+any script runs, with no import and no bundler, so the vendored-ESM fallback is dropped. A blob
+download saves nothing in the WebView, so the native export is `Filesystem` plus `Share`, and a
+cancelled share, which rejects with `Share canceled`, is not an error. A service worker does
+register at `https://localhost`, so D253 rests on the seam alone. The app runs fully without
+`INTERNET`. Safe areas are written as `var(--safe-area-inset-*, env(safe-area-inset-*, 0px))`
+because SystemBars pads natively below WebView 140 and passes the insets through above it. Only
+the first path was seen, on the emulator's WebView 133; the second waits for a real phone (A7).

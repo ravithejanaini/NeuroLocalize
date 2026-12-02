@@ -320,7 +320,7 @@ while the testers stay opted in.
 | M1-5 | More height for the stage on phones | Opus 5.5 · high | done (D259): 44.7% at 390×844 |
 | M1-4 | Review M1 | Opus 5.5 · medium | done 2026-12-02: checks pass, 5 findings (below M1-4), all fixed by M1-6 |
 | M1-6 | Fix the M1-4 findings | Opus 5.5 · medium | done |
-| M2-1 | Spike: Capacitor 8 with no bundler | Opus 5.5 · xhigh | todo |
+| M2-1 | Spike: Capacitor 8 with no bundler | Opus 5.5 · xhigh | done (Q8 on a real phone waits for A7) |
 | M2-2 | The platform seam | Opus 5.5 · high | todo |
 | M2-3 | One order for Back and Escape | Opus 5.5 · high | todo |
 | M2-4 | Review M2 | Opus 5.5 · medium | todo |
