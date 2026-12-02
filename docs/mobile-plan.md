@@ -318,7 +318,7 @@ while the testers stay opted in.
 | M1-2 | Serve the fonts from the build | Sonnet 5.5 · medium | done |
 | M1-3 | Phone notice and the local date | Sonnet 5.5 · medium | done; its height gate met by M1-5 |
 | M1-5 | More height for the stage on phones | Opus 5.5 · high | done (D259): 44.7% at 390×844 |
-| M1-4 | Review M1 | Opus 5.5 · medium | todo |
+| M1-4 | Review M1 | Opus 5.5 · medium | done 2026-12-02: checks pass, 5 findings (below M1-4) |
 | M2-1 | Spike: Capacitor 8 with no bundler | Opus 5.5 · xhigh | todo |
 | M2-2 | The platform seam | Opus 5.5 · high | todo |
 | M2-3 | One order for Back and Escape | Opus 5.5 · high | todo |
@@ -496,6 +496,21 @@ Read the whole M1 diff and run verify, build and serve. Check:
 Then ask the user whether to republish the claude.ai artifact (the same URL, built from the new
 `dist/`). Report findings with their file and line, and fix none of them; each fix becomes a
 follow-up task.
+
+**Result, 2026-12-02.** The four checks pass: the page fetched only from `localhost:5178`; no
+phone rule hides `.edu` (`test/shell.test.ts`); the build prints `77 files, 1801.3 KiB`; Three.js
+and each font family have their licence in `dist/licences/`. Verify: 534 tests. Findings, none
+fixed here:
+
+1. `CLAUDE.md:29` still says `typescript` and `@types/node` are the only dependencies. There are
+   now seven dev dependencies (`three`, `@types/three` and the three font packages besides).
+2. `README.md:91` still says Three.js loads from a pinned CDN URL.
+3. `app/sw.template.js:7,16`: `REMOTE` is always empty, and the install step still loops over it.
+   Dead code that suggests the worker fetches from elsewhere.
+4. `scripts/build.ts:18–19`: the build empties `--out` if that folder holds an `sw.js`, which any
+   other web project's folder may. A marker file written by the build would be a narrower test.
+5. M1-5 meets 44% at 390×844 only; on a 375×667 phone the stage is 42.8%. M5-3 should decide
+   whether small phones need their own rule.
 
 ---
 
