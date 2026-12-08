@@ -2672,3 +2672,22 @@ Android's Back turns off its default, so when nothing in the page handles Back t
 base64. `minimizeApp`, the `resume` event and the encoding are read from the 8.x plugin definitions
 and wait for a device (M3-7, M3-8). No knowledge-base row, engine rule or frozen expectation
 changes.
+
+**D262 — Back and Escape undo one thing at a time, in one order: a walk, then presentation, then
+the part card.** M2-3 put the order in one pure function, `backAction` (`src/render/back.ts`),
+which Escape on the web and Android's Back (through `platform.onBack`) both ask. This widens
+Escape on the web: before, it ended a walk, and in practice it left presentation; now it also
+closes the part card. With nothing open it does nothing on the web, and the key is not taken from
+the browser; on Android the handler answers that it did nothing, and the seam leaves with
+`App.minimizeApp()` (D261). Presentation's own Escape in `practiceKey` is folded into the one
+order rather than kept beside it, so a key is never handled twice. "A part is open" means a part is
+chosen, even while presentation's style hides its card: presentation is undone first, so leaving
+it shows the card again rather than closing it unseen. Escape typed into a form control still
+belongs to the control, as every key did before. In today's page a walk and an open part card do
+not occur together, since starting a walk clears the card and a walk hides the ways to open one,
+so the gate's three presses were seen as two chains, each in the browser on the new build: from
+presentation with a walk, Escape ended the walk, then left presentation; from presentation with a
+part chosen, Escape left presentation and the card appeared, then Escape closed it. Not seen: a
+browser in real fullscreen may take Escape to leave fullscreen before the page sees it (the
+preview pane did not enter fullscreen). The Android check follows in M3-8. No knowledge-base row,
+engine rule or frozen expectation changes.

@@ -64,6 +64,7 @@ import { buildBrain } from './brain3d.ts';
 import { buildLimb } from './limb3d.ts';
 import { registerOffline } from './offline.ts';
 import { detectPlatform } from './platform.ts';
+import { backAction } from './back.ts';
 import { caseHtml, progressHtml, targetText } from './practice-view.ts';
 import { exportText, importText, loadProgress, saveProgress } from './progress-store.ts';
 import { generateCase, hasPathway, isCorrect, type PracticeCase } from '../practice/generate.ts';
@@ -1281,7 +1282,6 @@ function practiceKey(e: KeyboardEvent): boolean {
   else if (practice.revealed && (k === 'n' || k === 'arrowright')) nextCase();
   else if (!practice.revealed && k === 'r' && practice.present) reveal();
   else if (practice.revealed && k === 'm') showTruth();
-  else if (k === 'escape' && practice.present) setPresent(false);
   else return false;
   return true;
 }
@@ -1583,17 +1583,34 @@ document.querySelectorAll<HTMLButtonElement>('[data-tab-btn]').forEach((b) => {
 });
 showTab('lesion');
 
+/** M2-3, D262: undoes the innermost thing open. False when nothing was, so Android's Back leaves. */
+function back(): boolean {
+  const action = backAction({ walking: walking !== null, presenting: practice.present, partOpen: chosenPart !== null });
+  if (action === 'end-walk') endWalk();
+  else if (action === 'leave-present') setPresent(false);
+  else if (action === 'close-part') showPart(null);
+  else return false;
+  return true;
+}
+// The seam calls platform.leave() when this returns false; on the web and iOS it never fires.
+platform.onBack(back);
+
 // Keyboard: 1–4 stations, [ ] move the lesion, , . move the slice.
 const STATIONS = ['whole', 'lesion', 'axial', 'side', 'arm', 'leg', 'brain', 'head', 'vision', 'sympathetic'];
 window.addEventListener('keydown', (e) => {
   const typing = e.target instanceof Element && e.target.closest('input, textarea, select') !== null;
   if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
+  // M2-3, D262: Escape undoes what Android's Back undoes, in the same order. With nothing open it
+  // does nothing on the web, and the browser keeps the key.
+  if (e.key === 'Escape') {
+    if (back()) e.preventDefault();
+    return;
+  }
   if (walking) {
-    // P42: on a walk the arrows move between stops, space plays, Escape leaves.
+    // P42: on a walk the arrows move between stops and space plays; Escape is handled above.
     const k = e.key.toLowerCase();
-    if (e.key === 'Escape') endWalk();
     // P43: W and S (or the up and down arrows) move while held; Q turns round; C looks ahead; 1–6 step across.
-    else if (k === 'w' || e.key === 'ArrowUp') walkView.drive(1);
+    if (k === 'w' || e.key === 'ArrowUp') walkView.drive(1);
     else if (k === 's' || e.key === 'ArrowDown') walkView.drive(-1);
     else if (k === 'q') walkView.turnRound();
     else if (k === 'c') walkView.lookAhead();
